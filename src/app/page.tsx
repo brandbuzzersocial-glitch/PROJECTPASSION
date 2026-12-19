@@ -8,7 +8,6 @@ import { NewsletterSection } from "@/components/sections/NewsletterSection";
 import {
   getArticlesByCategory,
   getEditorsPicks,
-  getFeaturedArticles,
   getLatestArticles,
   getMostRead,
   getTrendingArticles,
@@ -30,16 +29,14 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   if (designVariant === "magazine") return <HomeMagazine />;
   const [hero, trending, mostRead, categories] = await Promise.all([
-    getFeaturedArticles(3),
+    getLatestArticles(5),
     getTrendingArticles(8),
     getMostRead(5),
     getSectionCategories(),
   ]);
   const heroIds = hero.map((a) => a.id);
-  const alsoToday = await getLatestArticles(2, heroIds);
-  const aboveFold = [...heroIds, ...alsoToday.map((a) => a.id)];
-  const latest = await getLatestArticles(7, aboveFold);
-  const picks = await getEditorsPicks(4, [...aboveFold, ...latest.map((a) => a.id)]);
+  const latest = await getLatestArticles(7, heroIds);
+  const picks = await getEditorsPicks(4, [...heroIds, ...latest.map((a) => a.id)]);
 
   // Category blocks skip the top stories so the lead of each block is fresh.
   const sections = await Promise.all(
@@ -55,7 +52,7 @@ export default async function HomePage() {
     <>
       <h1 className="sr-only">{siteConfig.name}: stories worth caring about</h1>
       <TrendingBar articles={trending} />
-      <HeroSection articles={hero} alsoToday={alsoToday} />
+      <HeroSection articles={hero} />
       <LatestStories articles={latest} mostRead={mostRead} />
       <EditorsPicks articles={picks} />
       {fullSections.map(({ category, articles }) => (
